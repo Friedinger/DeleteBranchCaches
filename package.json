@@ -1,6 +1,6 @@
 {
   "name": "delete-branch-caches",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "A GitHub Action to delete all caches associated with a specific branch reference in your repository.",
   "repository": {
     "type": "git",

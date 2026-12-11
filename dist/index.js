@@ -46354,7 +46354,7 @@ async function writeSummary(summary) {
 }
 
 ;// CONCATENATED MODULE: ./package.json
-const package_namespaceObject = {"rE":"3.0.0"};
+const package_namespaceObject = {"rE":"3.0.1"};
 ;// CONCATENATED MODULE: ./src/main.ts
 
 
