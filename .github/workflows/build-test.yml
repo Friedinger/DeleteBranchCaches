@@ -9,6 +9,7 @@ jobs:
   build:
     name: Build Action
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -51,6 +52,7 @@ jobs:
   test:
     name: Test Action
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: build
 
     strategy:
@@ -180,6 +182,7 @@ jobs:
   commit-build:
     name: Commit Action Build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: github.ref == 'refs/heads/main'
     needs: test
 
