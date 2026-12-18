@@ -4,6 +4,10 @@ on:
   pull_request:
     paths: [.github/workflows/**]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   run:
     uses: Friedinger/configs/.github/workflows/action-lint-workflows.yml@2f01077373f3b8a87e4bd2d432197e1b8bc8cc25 # v1.7.0
