@@ -1,57 +1,30 @@
-name: Build and Test Action
+name: Check and Release
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Check and Release {0}', inputs.version) || 'Check' }}
 
-on: [push]
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The version to release (e.g., 1.2.3 or v1.2.3)."
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  queue: max
 
 jobs:
+  lint-workflows:
+    uses: Friedinger/configs/.github/workflows/action-lint-workflows.yml@ad998a2cf4dea30096af38b33c2183321b818ae8 # v1.8.0
+
   build:
     name: Build Action
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      - name: Verify dist was not changed locally
-        if: github.ref != 'refs/heads/main'
-        run: |
-          git diff --quiet "$(git merge-base origin/main HEAD)" HEAD -- dist || {
-            echo "dist/ must not be committed in feature branches; it is built and committed by CI on main."
-            exit 1
-          }
-
-      - name: Npm setup
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: mise.toml
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint code
-        run: npm run lint
-
-      - name: Run tests
-        run: npm test
-
-      - name: Build action
-        run: npm run build
-
-      - name: Upload action artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: action-dist
-          path: dist
+    uses: Friedinger/node-action-workflow/.github/workflows/action-build.yml@2d53607f09cd5b26a548a7a7a09ffca7328e1c09 # v1.0.0
+    with:
+      forbid-dist-changes: true
 
   test:
     name: Test Action
@@ -185,37 +158,18 @@ jobs:
 
   commit-build:
     name: Commit Action Build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    if: github.ref == 'refs/heads/main'
-    needs: test
-
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [lint-workflows, test]
+    uses: Friedinger/node-action-workflow/.github/workflows/action-commit.yml@2d53607f09cd5b26a548a7a7a09ffca7328e1c09 # v1.0.0
     permissions:
       contents: write
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Download action artifact
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: action-dist
-          path: dist
-
-      - name: Check for repo changes
-        id: changes
-        run: |
-          if [ -n "$(git status --porcelain --untracked-files=all dist)" ]; then
-            echo "changes=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changes=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Commit dist directory
-        if: steps.changes.outputs.changes == 'true'
-        uses: suzuki-shunsuke/commit-action@5eaa5ecce3ffe93d09a85b946dc5136e3713b1b7 # v1.1.0
-        with:
-          commit_message: "📦 Update action build [skip ci]"
-          files: dist/
-          fail_on_self_push: false
+  release:
+    name: Release
+    if: github.event_name == 'workflow_dispatch'
+    needs: [lint-workflows, test]
+    uses: Friedinger/node-action-workflow/.github/workflows/action-release.yml@2d53607f09cd5b26a548a7a7a09ffca7328e1c09 # v1.0.0
+    permissions:
+      contents: write
+    with:
+      version: ${{ inputs.version }}
