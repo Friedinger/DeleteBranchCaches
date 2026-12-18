@@ -4,8 +4,13 @@ on:
   pull_request:
     paths: [.github/workflows/**]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   run:
-    uses: Friedinger/configs/.github/workflows/action-lint-workflows.yml@2f01077373f3b8a87e4bd2d432197e1b8bc8cc25 # v1.7.0
-    with:
-      profile: correctness
+    uses: Friedinger/configs/.github/workflows/action-lint-workflows.yml@ad998a2cf4dea30096af38b33c2183321b818ae8 # v1.8.0
