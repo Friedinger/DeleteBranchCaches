@@ -1,0 +1,11 @@
+name: Lint workflows
+
+on:
+  pull_request:
+    paths: [.github/workflows/**]
+
+jobs:
+  run:
+    uses: Friedinger/configs/.github/workflows/action-lint-workflows.yml@2f01077373f3b8a87e4bd2d432197e1b8bc8cc25 # v1.7.0
+    with:
+      profile: correctness
