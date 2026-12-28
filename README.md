@@ -123,7 +123,7 @@ jobs:
       actions: write
 
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Delete branch caches
         uses: Friedinger/DeleteBranchCaches@56314384dc60bd56316a34b3b0e726b483abeddd # v3
