@@ -20,7 +20,7 @@ Add the following step to your workflow:
 
 ```yaml
 - name: Delete branch caches
-  uses: Friedinger/DeleteBranchCaches@56314384dc60bd56316a34b3b0e726b483abeddd # v3
+  uses: Friedinger/DeleteBranchCaches@56314384dc60bd56316a34b3b0e726b483abeddd # v3.0.1
   with:
     github-token: ${{ github.token }}
     ref: ${{ github.ref }}
@@ -126,7 +126,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Delete branch caches
-        uses: Friedinger/DeleteBranchCaches@56314384dc60bd56316a34b3b0e726b483abeddd # v3
+        uses: Friedinger/DeleteBranchCaches@56314384dc60bd56316a34b3b0e726b483abeddd # v3.0.1
         with:
           github-token: ${{ github.token }}
           ref: ${{ github.ref }}
