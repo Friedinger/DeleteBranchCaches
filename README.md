@@ -148,15 +148,15 @@ In dry-run mode the table shows what _would_ be deleted.
 
 ## Development
 
-Build the action:
-
 ```sh
 npm install
+npm run lint
+npm test
 npm run build
 ```
 
-The `dist/` output is committed by CI on `main` and must not be committed locally.
+The `dist/` output is committed by CI on `main`, so don't commit it yourself.
 
 ## License
 
-[MIT License](LICENSE) © 2026 Friedinger
+This project is licensed under the [MIT License](LICENSE).
